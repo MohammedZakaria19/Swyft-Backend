@@ -22,3 +22,43 @@ export * from './enums.ts';
  * 
  */
 export type User = Prisma.UserModel
+/**
+ * Model Academy
+ * 
+ */
+export type Academy = Prisma.AcademyModel
+/**
+ * Model CoachMembership
+ * 
+ */
+export type CoachMembership = Prisma.CoachMembershipModel
+/**
+ * Model Group
+ * 
+ */
+export type Group = Prisma.GroupModel
+/**
+ * Model Branch
+ * 
+ */
+export type Branch = Prisma.BranchModel
+/**
+ * Model Pool
+ * 
+ */
+export type Pool = Prisma.PoolModel
+/**
+ * Model PoolLane
+ * 
+ */
+export type PoolLane = Prisma.PoolLaneModel
+/**
+ * Model Swimmer
+ * 
+ */
+export type Swimmer = Prisma.SwimmerModel
+/**
+ * Model ParentSwimmer
+ * 
+ */
+export type ParentSwimmer = Prisma.ParentSwimmerModel
