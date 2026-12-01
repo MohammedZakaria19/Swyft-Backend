@@ -9,4 +9,12 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User.ts'
+export type * from './models/Academy.ts'
+export type * from './models/CoachMembership.ts'
+export type * from './models/Group.ts'
+export type * from './models/Branch.ts'
+export type * from './models/Pool.ts'
+export type * from './models/PoolLane.ts'
+export type * from './models/Swimmer.ts'
+export type * from './models/ParentSwimmer.ts'
 export type * from './commonInputTypes.ts'
