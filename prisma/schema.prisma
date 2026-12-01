@@ -6,7 +6,6 @@ datasource db {
   provider = "postgresql"
 }
 
-
 enum Role {
   admin
   academy_owner
@@ -30,11 +29,12 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  ownedAcademies   Academy[]
-  coachMemberships CoachMembership[]
-  groups           Group[]
-    swimmerProfile Swimmer?
-  parentLinks    ParentSwimmer[]
+  ownedAcademies     Academy[]
+  coachMemberships   CoachMembership[]
+  groups             Group[]
+  swimmerProfile     Swimmer?
+  parentLinks        ParentSwimmer[]
+  recordedAttendance Attendance[]
 }
 
 model Academy {
@@ -46,15 +46,16 @@ model Academy {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  coachMemberships CoachMembership[]
-  groups           Group[]
-  branches         Branch[]
-  pools            Pool[]
-    swimmers       Swimmer[]
-  parentSwimmers ParentSwimmer[]
-    schedules      Schedule[]
-  sessions       Session[]
-  swimmerGroups  SwimmerGroup[]
+  coachMemberships  CoachMembership[]
+  groups            Group[]
+  branches          Branch[]
+  pools             Pool[]
+  swimmers          Swimmer[]
+  parentSwimmers    ParentSwimmer[]
+  schedules         Schedule[]
+  sessions          Session[]
+  swimmerGroups     SwimmerGroup[]
+  attendanceRecords Attendance[]
 
   @@index([ownerId])
 }
@@ -74,17 +75,17 @@ model CoachMembership {
 }
 
 model Group {
-  id        Int      @id @default(autoincrement())
-  name      String
-  coachId   Int
-  academyId Int?
-  coach     User     @relation(fields: [coachId], references: [id])
-  academy   Academy? @relation(fields: [academyId], references: [id], onDelete: Restrict)
+  id            Int            @id @default(autoincrement())
+  name          String
+  coachId       Int
+  academyId     Int?
+  coach         User           @relation(fields: [coachId], references: [id])
+  academy       Academy?       @relation(fields: [academyId], references: [id], onDelete: Restrict)
   schedules     Schedule[]
   sessions      Session[]
   swimmerGroups SwimmerGroup[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
 
   @@index([coachId])
   @@index([academyId])
@@ -124,10 +125,10 @@ model Pool {
   lengthMeters Decimal      @map("length_meters") @db.Decimal(6, 2)
   status       RecordStatus @default(active)
 
-  academy Academy    @relation(fields: [academyId], references: [id])
-  branch  Branch     @relation(fields: [branchId], references: [id])
-  lanes   PoolLane[]
- schedules Schedule[]
+  academy   Academy    @relation(fields: [academyId], references: [id])
+  branch    Branch     @relation(fields: [branchId], references: [id])
+  lanes     PoolLane[]
+  schedules Schedule[]
   sessions  Session[]
 
   @@index([academyId])
@@ -141,12 +142,13 @@ model PoolLane {
   laneNumber Int          @map("lane_number")
   status     RecordStatus @default(active)
 
-  pool Pool @relation(fields: [poolId], references: [id])
+  pool         Pool          @relation(fields: [poolId], references: [id])
   sessionLanes SessionLane[]
 
   @@unique([poolId, laneNumber])
   @@map("pool_lanes")
 }
+
 // ===== أسبوع 3 =====
 model Swimmer {
   id           Int          @id @default(autoincrement())
@@ -158,10 +160,12 @@ model Swimmer {
   status       RecordStatus @default(active)
   createdAt    DateTime     @default(now()) @map("created_at")
 
-  academy Academy         @relation(fields: [academyId], references: [id])
-  user    User?           @relation(fields: [userId], references: [id])
-  parents ParentSwimmer[]
-   groups SwimmerGroup[]
+  academy    Academy         @relation(fields: [academyId], references: [id])
+  user       User?           @relation(fields: [userId], references: [id])
+  parents    ParentSwimmer[]
+  groups     SwimmerGroup[]
+  attendance Attendance[]
+
   @@index([academyId])
   @@map("swimmers")
 }
@@ -185,6 +189,7 @@ model ParentSwimmer {
   @@index([swimmerId])
   @@map("parent_swimmers")
 }
+
 // ===== أسبوع 4 =====
 enum SessionStatus {
   scheduled
@@ -247,11 +252,12 @@ model Session {
   notes      String?
   createdAt  DateTime      @default(now()) @map("created_at")
 
-  academy  Academy       @relation(fields: [academyId], references: [id])
-  group    Group         @relation(fields: [groupId], references: [id])
-  pool     Pool          @relation(fields: [poolId], references: [id])
-  schedule Schedule?     @relation(fields: [scheduleId], references: [id])
-  lanes    SessionLane[]
+  academy    Academy       @relation(fields: [academyId], references: [id])
+  group      Group         @relation(fields: [groupId], references: [id])
+  pool       Pool          @relation(fields: [poolId], references: [id])
+  schedule   Schedule?     @relation(fields: [scheduleId], references: [id])
+  lanes      SessionLane[]
+  attendance Attendance[]
 
   @@index([academyId, startsAt])
   @@index([groupId])
@@ -268,4 +274,36 @@ model SessionLane {
 
   @@id([sessionId, laneId])
   @@map("session_lanes")
+}
+
+// ===== week 5 =====
+enum AttendanceStatus {
+  present
+  absent
+  late
+  excused
+
+  @@map("attendance_status")
+}
+
+model Attendance {
+  id         Int              @id @default(autoincrement())
+  academyId  Int              @map("academy_id")
+  sessionId  Int              @map("session_id")
+  swimmerId  Int              @map("swimmer_id")
+  status     AttendanceStatus
+  note       String?          @db.VarChar(500)
+  recordedBy Int              @map("recorded_by")
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @updatedAt @map("updated_at")
+
+  academy  Academy @relation(fields: [academyId], references: [id])
+  session  Session @relation(fields: [sessionId], references: [id])
+  swimmer  Swimmer @relation(fields: [swimmerId], references: [id])
+  recorder User    @relation(fields: [recordedBy], references: [id])
+
+  @@unique([sessionId, swimmerId])
+  @@index([academyId])
+  @@index([swimmerId])
+  @@map("attendance_records")
 }
