@@ -1,0 +1,38 @@
+const express = require("express");
+const { notFound, errorHandler } = require("./middlewares/error.middleware");
+
+const authRoutes = require("./routes/auth.routes");
+const academyRoutes = require("./routes/academy.routes");
+const coachRoutes = require("./routes/coach.routes");
+const groupRoutes = require("./routes/group.routes");
+const swimmerRoutes = require("./routes/swimmer.routes");
+const parentRoutes = require("./routes/parent.routes");
+const scheduleRoutes = require("./routes/schedule.routes");
+const attendanceRoutes = require("./routes/attendance.routes"); // <-- جديد
+
+const app = express();
+
+app.use(express.json());
+
+// Railway بيفحص "/" في railway.json
+app.get("/", (req, res) => {
+  res.json({ message: "Swyft API is running" });
+});
+
+app.get("/api/v1/health", (req, res) => {
+  res.json({ success: true, message: "Swyft API is running", data: null });
+});
+
+app.use("/api/auth", authRoutes);
+app.use("/api/academies", academyRoutes);
+app.use("/api/coaches", coachRoutes);
+app.use("/api/groups", groupRoutes);
+app.use("/api/v1/swimmers", swimmerRoutes);
+app.use("/api/v1", parentRoutes);
+app.use("/api/v1", scheduleRoutes);
+app.use("/api/v1", attendanceRoutes); // <-- جديد
+
+app.use(notFound);
+app.use(errorHandler);
+
+module.exports = app;
