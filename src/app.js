@@ -9,6 +9,7 @@ const swimmerRoutes = require("./routes/swimmer.routes");
 const parentRoutes = require("./routes/parent.routes");
 const scheduleRoutes = require("./routes/schedule.routes");
 const attendanceRoutes = require("./routes/attendance.routes"); // <-- جديد
+const coachNoteRoutes = require("./routes/coachNote.routes");
 
 const app = express();
 
@@ -31,6 +32,7 @@ app.use("/api/v1/swimmers", swimmerRoutes);
 app.use("/api/v1", parentRoutes);
 app.use("/api/v1", scheduleRoutes);
 app.use("/api/v1", attendanceRoutes); // <-- جديد
+app.use("/api/v1", coachNoteRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -47,4 +47,8 @@ const addDays = (dateStr, n) => {
   return dt.toISOString().slice(0, 10);
 };
 
-module.exports = { DEFAULT_TZ, localToUtc, dayOfWeekOf, addDays };
+// لحظة (Date بـ UTC) → تاريخها المحلي "YYYY-MM-DD" بتوقيت tz
+const localDateOf = (date, tz = DEFAULT_TZ) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+
+module.exports = { DEFAULT_TZ, localToUtc, dayOfWeekOf, addDays, localDateOf };

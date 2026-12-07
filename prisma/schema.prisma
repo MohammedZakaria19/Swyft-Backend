@@ -35,6 +35,7 @@ model User {
   swimmerProfile     Swimmer?
   parentLinks        ParentSwimmer[]
   recordedAttendance Attendance[]
+  coachNotes         CoachNote[]
 }
 
 model Academy {
@@ -56,6 +57,7 @@ model Academy {
   sessions          Session[]
   swimmerGroups     SwimmerGroup[]
   attendanceRecords Attendance[]
+  coachNotes        CoachNote[]
 
   @@index([ownerId])
 }
@@ -165,6 +167,7 @@ model Swimmer {
   parents    ParentSwimmer[]
   groups     SwimmerGroup[]
   attendance Attendance[]
+  coachNotes CoachNote[]
 
   @@index([academyId])
   @@map("swimmers")
@@ -258,6 +261,7 @@ model Session {
   schedule   Schedule?     @relation(fields: [scheduleId], references: [id])
   lanes      SessionLane[]
   attendance Attendance[]
+  coachNotes CoachNote[]
 
   @@index([academyId, startsAt])
   @@index([groupId])
@@ -306,4 +310,24 @@ model Attendance {
   @@index([academyId])
   @@index([swimmerId])
   @@map("attendance_records")
+}
+
+// ===== week 6 =====
+model CoachNote {
+  id        Int      @id @default(autoincrement())
+  academyId Int      @map("academy_id")
+  swimmerId Int      @map("swimmer_id")
+  coachId   Int      @map("coach_id")
+  sessionId Int?     @map("session_id")
+  body      String   @db.VarChar(2000)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  academy Academy  @relation(fields: [academyId], references: [id])
+  swimmer Swimmer  @relation(fields: [swimmerId], references: [id])
+  coach   User     @relation(fields: [coachId], references: [id])
+  session Session? @relation(fields: [sessionId], references: [id])
+
+  @@index([academyId, swimmerId])
+  @@map("coach_notes")
 }

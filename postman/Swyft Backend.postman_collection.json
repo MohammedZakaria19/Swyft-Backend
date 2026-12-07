@@ -1,0 +1,1378 @@
+{
+  "info": {
+    "name": "Swyft Backend - Local API Tests",
+    "description": "Import into Postman. Set loginEmail/loginPassword and IDs in Variables. Auth > Login saves token automatically. Run requests manually by folder; do not run all at once because roles and IDs differ. Use test records for requests that create, edit, or delete data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "loginEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "loginPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accountName",
+      "value": "Test User",
+      "type": "string"
+    },
+    {
+      "key": "parentEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "parentPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "coachEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "academyId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "membershipId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "groupId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "swimmerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "parentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "parentLinkId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "enrollmentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "poolId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "scheduleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sessionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "laneIds",
+      "value": "[]",
+      "type": "string"
+    },
+    {
+      "key": "asOfDate",
+      "value": "2026-12-07",
+      "type": "string"
+    },
+    {
+      "key": "noteId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Register / login / profile",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"{{accountName}}\",\"email\":\"{{loginEmail}}\",\"password\":\"{{loginPassword}}\",\"role\":\"coach\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{loginEmail}}\",\"password\":\"{{loginPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.token)pm.collectionVariables.set(\"token\",b.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Academies",
+      "description": "Owner role: create/manage academy, invite coach, list groups",
+      "item": [
+        {
+          "name": "Create academy",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/academies",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman Test Academy\",\"address\":\"Test address\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.academy?.id)pm.collectionVariables.set(\"academyId\",String(b.academy.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my academies",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/academies",
+            "header": []
+          }
+        },
+        {
+          "name": "Get academy",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/academies/{{academyId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Update academy",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/academies/{{academyId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Updated Test Academy\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Invite coach",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/academies/{{academyId}}/coaches",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{coachEmail}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.membership?.id)pm.collectionVariables.set(\"membershipId\",String(b.membership.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List academy coaches",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/academies/{{academyId}}/coaches",
+            "header": []
+          }
+        },
+        {
+          "name": "List academy groups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/academies/{{academyId}}/groups",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coaches",
+      "description": "Use coach token to review/accept academy invitation",
+      "item": [
+        {
+          "name": "My memberships",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/coaches/me/memberships",
+            "header": []
+          }
+        },
+        {
+          "name": "Accept invitation",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/coaches/me/memberships/{{membershipId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"ACTIVE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Groups",
+      "description": "Coach group CRUD",
+      "item": [
+        {
+          "name": "Create group",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/groups",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman Test Group\",\"academyId\":{{academyId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.group?.id)pm.collectionVariables.set(\"groupId\",String(b.group.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my groups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/groups",
+            "header": []
+          }
+        },
+        {
+          "name": "Get group",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/groups/{{groupId}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Update group",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/groups/{{groupId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Updated Test Group\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete test group",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/groups/{{groupId}}",
+            "header": [],
+            "description": "Permanent delete. Only use an empty test group."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Swimmers",
+      "description": "Require x-academy-id",
+      "item": [
+        {
+          "name": "List swimmers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/swimmers?page=1&limit=20",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create swimmer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/swimmers",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"full_name\":\"Postman Test Swimmer\",\"date_of_birth\":\"2015-05-10\",\"medical_notes\":\"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.data?.id)pm.collectionVariables.set(\"swimmerId\",String(b.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get swimmer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update swimmer",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"full_name\":\"Updated Test Swimmer\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update swimmer status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/status",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"active\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List swimmer groups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/groups",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "List swimmer parents",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/parents",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Link parent",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/parents",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"parent_id\":{{parentId}},\"relationship\":\"Parent\",\"is_primary\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.data?.id)pm.collectionVariables.set(\"parentLinkId\",String(b.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unlink parent",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/parents/{{parentLinkId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "description": "Deactivates the link; use a test link."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parents",
+      "description": "Create/list parents and family profile endpoints",
+      "item": [
+        {
+          "name": "Create parent",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/parents",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman Test Parent\",\"email\":\"{{parentEmail}}\",\"password\":\"{{parentPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.data?.id)pm.collectionVariables.set(\"parentId\",String(b.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List parents",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/parents?page=1&limit=20",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "My children (parent token)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/parent/me/children",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "My swimmer profile (swimmer token)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/swimmer/me",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Group Enrollments",
+      "description": "Owner/admin can enroll and end enrollment",
+      "item": [
+        {
+          "name": "Enroll swimmer",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/swimmers",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"swimmer_id\":{{swimmerId}},\"start_date\":\"2026-12-01\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.data?.id)pm.collectionVariables.set(\"enrollmentId\",String(b.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List group swimmers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/swimmers",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "End enrollment",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/groups/{{groupId}}/swimmers/{{enrollmentId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"left_at\":\"2026-12-31\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Schedules",
+      "description": "Requires an existing group and pool",
+      "item": [
+        {
+          "name": "List schedules",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/schedules",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create schedule",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/schedules",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"group_id\":{{groupId}},\"pool_id\":{{poolId}},\"day_of_week\":1,\"start_time\":\"18:00\",\"end_time\":\"19:00\",\"start_date\":\"2026-12-01\",\"end_date\":\"2026-12-31\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.data?.id)pm.collectionVariables.set(\"scheduleId\",String(b.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get schedule",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/schedules/{{scheduleId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update schedule",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/schedules/{{scheduleId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"active\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Generate sessions",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/schedules/{{scheduleId}}/sessions",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from\":\"2026-12-01\",\"to\":\"2026-12-31\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "description": "Session management and personal schedule",
+      "item": [
+        {
+          "name": "List sessions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/sessions?page=1&limit=20",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.data?.items?.[0]?.id)pm.collectionVariables.set(\"sessionId\",String(b.data.items[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create session",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sessions",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"group_id\":{{groupId}},\"pool_id\":{{poolId}},\"starts_at\":\"2026-12-07T18:00:00+02:00\",\"ends_at\":\"2026-12-07T19:00:00+02:00\",\"notes\":\"Postman test\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.data?.id)pm.collectionVariables.set(\"sessionId\",String(b.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get session",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/sessions/{{sessionId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update session",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/sessions/{{sessionId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"notes\":\"Updated from Postman\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update session status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/sessions/{{sessionId}}/status",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"scheduled\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Assign lanes",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/sessions/{{sessionId}}/lanes",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lane_ids\":{{laneIds}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "My schedule",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/schedule?page=1&limit=20",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "description": "Week 5; coach can record for own groups, admin can delete",
+      "item": [
+        {
+          "name": "Get attendance",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/sessions/{{sessionId}}/attendance",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Save attendance batch",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/sessions/{{sessionId}}/attendance",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"records\":[{\"swimmer_id\":{{swimmerId}},\"status\":\"present\",\"note\":null}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update attendance record",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/sessions/{{sessionId}}/attendance/{{swimmerId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"late\",\"note\":\"Arrived late\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete attendance record (admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/sessions/{{sessionId}}/attendance/{{swimmerId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "description": "Admin only; use a test attendance record."
+          }
+        },
+        {
+          "name": "Attendance History & Rates",
+          "description": "عرض سجل الحضور وحساب النسبة. استخدم token للدور المناسب و x-academy-id.",
+          "item": [
+            {
+              "name": "Get swimmer attendance history",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/attendance?page=1&limit=20",
+                "header": [
+                  {
+                    "key": "x-academy-id",
+                    "value": "{{academyId}}"
+                  }
+                ],
+                "description": "Requires a token authorized to view this swimmer (admin, academy owner, coach, parent, or swimmer). Optional filters: page, limit, from, to."
+              }
+            },
+            {
+              "name": "Get swimmer attendance rate",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/attendance/rate?asOf={{asOfDate}}",
+                "header": [
+                  {
+                    "key": "x-academy-id",
+                    "value": "{{academyId}}"
+                  }
+                ],
+                "description": "Requires a token authorized to view this swimmer. Calculates the recent attendance rate; asOf is optional."
+              }
+            },
+            {
+              "name": "Get child attendance (parent)",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/parent/me/children/{{swimmerId}}/attendance?page=1&limit=20",
+                "header": [
+                  {
+                    "key": "x-academy-id",
+                    "value": "{{academyId}}"
+                  }
+                ],
+                "description": "Use a parent token and the linked child swimmerId. Parent sees the child attendance history and rate."
+              }
+            },
+            {
+              "name": "Get my attendance (swimmer)",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/swimmer/me/attendance?page=1&limit=20",
+                "header": [
+                  {
+                    "key": "x-academy-id",
+                    "value": "{{academyId}}"
+                  }
+                ],
+                "description": "Use the swimmer account token. Returns this swimmer attendance history and rate."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "description": "No authentication required",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/health",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Coach Notes",
+      "description": "Week 6. Staff can create/edit/delete; parent and swimmer can read notes they are allowed to access.",
+      "item": [
+        {
+          "name": "List swimmer coach notes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/notes?page=1&limit=20",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "description": "Use x-academy-id. Staff may view swimmers within their access; parent/swimmer tokens are limited to linked profiles."
+          }
+        },
+        {
+          "name": "Create coach note",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/notes",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Admin, academy owner, or coach token. Saves the created note id to {{noteId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"body\":\"Technique is improving; keep practicing turns.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b=pm.response.json();",
+                  "if(b.data?.id)pm.collectionVariables.set(\"noteId\",String(b.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update coach note",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/notes/{{noteId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Staff token. A coach can edit their own note.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"body\":\"Updated coaching note.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete coach note",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/notes/{{noteId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "description": "Staff token. A coach can delete their own note."
+          }
+        }
+      ]
+    }
+  ]
+}

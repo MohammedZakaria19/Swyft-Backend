@@ -147,4 +147,4 @@ const updateStatus = async (req, res) => {
   success(res, swimmer, "تم تغيير الحالة");
 };
 
-module.exports = { list, getOne, listGroups, create, update, updateStatus };
+module.exports = { list, getOne, listGroups, create, update, updateStatus, findSwimmer, findForFamily, isFamily };

@@ -69,3 +69,61 @@ Apply pending migrations against the development database with:
 ```powershell
 npm run db:migrate
 ```
+
+## Week 6: Coach Notes
+
+All coach note endpoints use the `/api/v1` prefix and require:
+
+```text
+Authorization: Bearer <JWT>
+x-academy-id: <academy id>
+Content-Type: application/json
+```
+
+Admins, academy owners, and coaches can create notes. Coaches can update or delete their own notes; admins and academy owners can manage notes in their academy. Parents and swimmers can read notes only for profiles they are allowed to access. A note may optionally be linked to a session; that session must belong to the same academy and swimmer's group.
+
+### List swimmer notes
+
+```http
+GET /api/v1/swimmers/:id/notes?page=1&limit=20&from=YYYY-MM-DD&to=YYYY-MM-DD
+```
+
+`from` and `to` are optional. The response includes `swimmerId`, paginated `items`, `page`, `limit`, and `total`. Each note contains its body, timestamps, optional `sessionId`, and coach identity.
+
+### Create a note
+
+```http
+POST /api/v1/swimmers/:id/notes
+```
+
+```json
+{
+  "body": "Keep practicing turns.",
+  "session_id": 12
+}
+```
+
+`session_id` is optional. The note body must contain 1–2000 characters. Returns `201` and the created note.
+
+### Update or delete a note
+
+```http
+PATCH /api/v1/notes/:noteId
+DELETE /api/v1/notes/:noteId
+```
+
+PATCH body:
+
+```json
+{"body":"Updated coaching note."}
+```
+
+### Database migration
+
+For local development, apply pending migrations with:
+
+```powershell
+npx prisma migrate dev
+```
+
+For production deployment, use the migration deploy command in the deployment workflow.

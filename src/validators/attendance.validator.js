@@ -1,4 +1,5 @@
 const { z } = require("zod");
+const { pagination, isoDate } = require("./common.validator");
 
 const status = z.enum(["present", "absent", "late", "excused"], {
   message: "الحالة غير صالحة (present / absent / late / excused)",
@@ -37,4 +38,8 @@ const swimmerParams = z.object({
   swimmerId: z.coerce.number().int().positive("معرّف السباح غير صالح"),
 });
 
-module.exports = { saveAttendance, updateOne, swimmerParams };
+// استعلامات سجل الحضور ونسبته
+const listQuery = pagination.extend({ from: isoDate.optional(), to: isoDate.optional() });
+const rateQuery = z.object({ asOf: isoDate.optional() });
+
+module.exports = { saveAttendance, updateOne, swimmerParams, listQuery, rateQuery };
