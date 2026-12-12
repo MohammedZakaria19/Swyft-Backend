@@ -127,3 +127,19 @@ npx prisma migrate dev
 ```
 
 For production deployment, use the migration deploy command in the deployment workflow.
+
+## Week 6: Evaluations and Timing Measurements
+
+All performance routes are mounted under `/api/v1` and require a bearer token plus `x-academy-id`. Coaches and academy owners can record evaluations and time trials for swimmers they can access. Parents and swimmers can read only linked swimmer records. Evaluation and time-trial corrections create new immutable versions. Compare trials only when swimmer, stroke, and distance match. Supported strokes are `FREESTYLE`, `BACKSTROKE`, `BREASTSTROKE`, `BUTTERFLY`; distances are 25, 50, 100, and 200 metres.
+
+Endpoints include evaluation question listing/creation, swimmer evaluation create/list/detail/version history/progress, and time-trial create/list/compare/version history. See `docs/FLUTTER_API_GUIDE.md` and the Postman collection for request bodies and role details.
+
+## Week 7: Subscriptions and Payments
+
+Academy owners create subscription plans and swimmer subscriptions, manage subscription status, record offline cash or bank-transfer payments, and void payments with a mandatory reason. The remaining balance is derived from the amount due less recorded payments. Payments are retained as audit records and cannot be deleted. Online payment processing is outside this MVP scope.
+
+Apply the final local development migration after the Week 6 and 7 schema is complete:
+
+```powershell
+npx prisma migrate dev
+```

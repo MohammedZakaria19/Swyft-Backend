@@ -36,6 +36,15 @@ model User {
   parentLinks        ParentSwimmer[]
   recordedAttendance Attendance[]
   coachNotes         CoachNote[]
+  evaluationsCreated Evaluation[]
+  evaluationVersions EvaluationVersion[]
+  evaluationQuestionsCreated EvaluationQuestion[] @relation("EvaluationQuestionCreator")
+  createdTimeTrials          TimeTrial[]        @relation("TimeTrialCreatedBy")
+  recordedTimeTrialVersions  TimeTrialVersion[] @relation("TimeTrialVersionRecorder")
+  subscriptionPlansCreated   SubscriptionPlan[] @relation("PlanCreatedBy")
+  subscriptionsCreated       SwimmerSubscription[] @relation("SubscriptionCreatedBy")
+  subscriptionPaymentsCreated Payment[]         @relation("PaymentRecordedBy")
+  paymentsVoided              Payment[]         @relation("PaymentVoidedBy")
 }
 
 model Academy {
@@ -58,6 +67,12 @@ model Academy {
   swimmerGroups     SwimmerGroup[]
   attendanceRecords Attendance[]
   coachNotes        CoachNote[]
+  evaluations       Evaluation[]
+  evaluationQuestions EvaluationQuestion[]
+  timeTrials          TimeTrial[]
+  subscriptionPlans   SubscriptionPlan[]
+  subscriptions       SwimmerSubscription[]
+  payments            Payment[]
 
   @@index([ownerId])
 }
@@ -162,12 +177,15 @@ model Swimmer {
   status       RecordStatus @default(active)
   createdAt    DateTime     @default(now()) @map("created_at")
 
-  academy    Academy         @relation(fields: [academyId], references: [id])
-  user       User?           @relation(fields: [userId], references: [id])
-  parents    ParentSwimmer[]
-  groups     SwimmerGroup[]
-  attendance Attendance[]
-  coachNotes CoachNote[]
+  academy     Academy         @relation(fields: [academyId], references: [id])
+  user        User?           @relation(fields: [userId], references: [id])
+  parents     ParentSwimmer[]
+  groups      SwimmerGroup[]
+  attendance  Attendance[]
+  coachNotes  CoachNote[]
+  evaluations Evaluation[]
+  timeTrials    TimeTrial[]
+  subscriptions SwimmerSubscription[]
 
   @@index([academyId])
   @@map("swimmers")
@@ -255,13 +273,15 @@ model Session {
   notes      String?
   createdAt  DateTime      @default(now()) @map("created_at")
 
-  academy    Academy       @relation(fields: [academyId], references: [id])
-  group      Group         @relation(fields: [groupId], references: [id])
-  pool       Pool          @relation(fields: [poolId], references: [id])
-  schedule   Schedule?     @relation(fields: [scheduleId], references: [id])
-  lanes      SessionLane[]
-  attendance Attendance[]
-  coachNotes CoachNote[]
+  academy     Academy       @relation(fields: [academyId], references: [id])
+  group       Group         @relation(fields: [groupId], references: [id])
+  pool        Pool          @relation(fields: [poolId], references: [id])
+  schedule    Schedule?     @relation(fields: [scheduleId], references: [id])
+  lanes       SessionLane[]
+  attendance  Attendance[]
+  coachNotes  CoachNote[]
+  evaluations Evaluation[]
+  timeTrials  TimeTrial[]
 
   @@index([academyId, startsAt])
   @@index([groupId])
@@ -330,4 +350,208 @@ model CoachNote {
 
   @@index([academyId, swimmerId])
   @@map("coach_notes")
+}
+
+enum OverallLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+// ===== week 6: evaluations =====
+model Evaluation {
+  id        Int      @id @default(autoincrement())
+  academyId Int      @map("academy_id")
+  swimmerId Int      @map("swimmer_id")
+  sessionId Int?     @map("session_id")
+  createdBy Int      @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  academy  Academy             @relation(fields: [academyId], references: [id])
+  swimmer  Swimmer             @relation(fields: [swimmerId], references: [id])
+  session  Session?            @relation(fields: [sessionId], references: [id])
+  creator  User                @relation(fields: [createdBy], references: [id])
+  versions EvaluationVersion[]
+
+  @@index([academyId, swimmerId])
+  @@map("evaluations")
+}
+
+model EvaluationVersion {
+  id           Int      @id @default(autoincrement())
+  evaluationId Int      @map("evaluation_id")
+  version      Int
+  evaluatedOn  DateTime @map("evaluated_on") @db.Date
+  overallLevel OverallLevel @map("overall_level")
+  comment      String?  @db.VarChar(1000)
+  recordedBy   Int      @map("recorded_by")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  evaluation Evaluation        @relation(fields: [evaluationId], references: [id])
+  recorder   User              @relation(fields: [recordedBy], references: [id])
+  scores     EvaluationScore[]
+
+  @@unique([evaluationId, version])
+  @@map("evaluation_versions")
+}
+
+model EvaluationScore {
+  versionId Int    @map("version_id")
+  skill     String @db.VarChar(40)
+  score     Int    @db.SmallInt
+
+  version EvaluationVersion @relation(fields: [versionId], references: [id])
+
+  @@id([versionId, skill])
+  @@map("evaluation_scores")
+}
+enum SwimStroke {
+  FREESTYLE
+  BACKSTROKE
+  BREASTSTROKE
+  BUTTERFLY
+
+  @@map("swim_stroke")
+}
+
+model TimeTrial {
+  id         Int       @id @default(autoincrement())
+  academyId  Int       @map("academy_id")
+  swimmerId  Int       @map("swimmer_id")
+  sessionId  Int?      @map("session_id")
+  stroke     SwimStroke
+  distanceM  Int       @map("distance_m")
+  trialDate  DateTime  @default(now()) @map("trial_date") @db.Date
+  createdBy  Int       @map("created_by")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  academy  Academy           @relation(fields: [academyId], references: [id])
+  swimmer  Swimmer           @relation(fields: [swimmerId], references: [id])
+  session  Session?          @relation(fields: [sessionId], references: [id])
+  creator  User              @relation("TimeTrialCreatedBy", fields: [createdBy], references: [id])
+  versions TimeTrialVersion[]
+
+  @@unique([sessionId, swimmerId, stroke, distanceM])
+  @@index([academyId, swimmerId, stroke, distanceM, trialDate])
+  @@map("time_trials")
+}
+
+model TimeTrialVersion {
+  id           Int      @id @default(autoincrement())
+  timeTrialId  Int      @map("time_trial_id")
+  version      Int
+  timeSeconds  Decimal  @map("time_seconds") @db.Decimal(8, 3)
+  changeReason String?  @map("change_reason") @db.VarChar(500)
+  recordedBy   Int      @map("recorded_by")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  timeTrial TimeTrial @relation(fields: [timeTrialId], references: [id])
+  recorder  User      @relation("TimeTrialVersionRecorder", fields: [recordedBy], references: [id])
+
+  @@unique([timeTrialId, version])
+  @@map("time_trial_versions")
+}
+model EvaluationQuestion {
+  id        Int      @id @default(autoincrement())
+  academyId Int      @map("academy_id")
+  key       String   @db.VarChar(50)
+  label     String   @db.VarChar(150)
+  isActive  Boolean  @default(true) @map("is_active")
+  createdBy Int      @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  academy Academy @relation(fields: [academyId], references: [id])
+  creator User    @relation("EvaluationQuestionCreator", fields: [createdBy], references: [id])
+
+  @@unique([academyId, key])
+  @@index([academyId, isActive])
+  @@map("evaluation_questions")
+}
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+
+  @@map("subscription_status")
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+
+  @@map("payment_method")
+}
+
+enum PaymentStatus {
+  RECORDED
+  VOIDED
+
+  @@map("payment_status")
+}
+
+model SubscriptionPlan {
+  id           Int      @id @default(autoincrement())
+  academyId    Int      @map("academy_id")
+  name         String   @db.VarChar(120)
+  price        Decimal  @db.Decimal(10, 2)
+  durationDays Int      @map("duration_days")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdBy    Int      @map("created_by")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  academy       Academy              @relation(fields: [academyId], references: [id])
+  creator       User                 @relation("PlanCreatedBy", fields: [createdBy], references: [id])
+  subscriptions SwimmerSubscription[]
+
+  @@unique([academyId, name])
+  @@index([academyId, isActive])
+  @@map("subscription_plans")
+}
+
+model SwimmerSubscription {
+  id           Int                @id @default(autoincrement())
+  academyId    Int                @map("academy_id")
+  swimmerId    Int                @map("swimmer_id")
+  planId       Int                @map("plan_id")
+  startDate    DateTime           @map("start_date") @db.Date
+  endDate      DateTime           @map("end_date") @db.Date
+  amountDue    Decimal            @map("amount_due") @db.Decimal(10, 2)
+  status       SubscriptionStatus @default(ACTIVE)
+  createdBy    Int                @map("created_by")
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
+
+  academy  Academy   @relation(fields: [academyId], references: [id])
+  swimmer  Swimmer   @relation(fields: [swimmerId], references: [id])
+  plan     SubscriptionPlan @relation(fields: [planId], references: [id])
+  creator  User      @relation("SubscriptionCreatedBy", fields: [createdBy], references: [id])
+  payments Payment[]
+
+  @@index([academyId, status])
+  @@index([swimmerId, startDate])
+  @@map("swimmer_subscriptions")
+}
+
+model Payment {
+  id              Int           @id @default(autoincrement())
+  academyId       Int           @map("academy_id")
+  subscriptionId  Int           @map("subscription_id")
+  amount          Decimal       @db.Decimal(10, 2)
+  paymentDate     DateTime      @map("payment_date") @db.Date
+  method          PaymentMethod
+  referenceNumber String?       @map("reference_number") @db.VarChar(100)
+  status          PaymentStatus @default(RECORDED)
+  recordedBy      Int           @map("recorded_by")
+  recordedAt      DateTime      @default(now()) @map("recorded_at")
+  voidedBy        Int?          @map("voided_by")
+  voidedAt        DateTime?     @map("voided_at")
+  voidReason      String?       @map("void_reason") @db.VarChar(500)
+
+  academy      Academy             @relation(fields: [academyId], references: [id])
+  subscription SwimmerSubscription @relation(fields: [subscriptionId], references: [id])
+  recorder     User                @relation("PaymentRecordedBy", fields: [recordedBy], references: [id])
+  voider       User?               @relation("PaymentVoidedBy", fields: [voidedBy], references: [id])
+
+  @@index([academyId, subscriptionId, status])
+  @@map("payments")
 }

@@ -213,6 +213,114 @@ x-academy-id: <academyId>
 
 الملاحظة المعادة تتضمن `id`, `swimmerId`, `sessionId`, `body`, `createdAt`, `updatedAt`, وبيانات المدرب `{id,name}`.
 
+## Week 6: Evaluations and timing measurements
+
+المسارات التالية تحتاج `Authorization: Bearer <token>` و`x-academy-id`، وتستخدم غلاف الرد `{success,message,data}`.
+
+### Evaluation questions
+
+| Method | Endpoint | الصلاحية | الاستخدام |
+|---|---|---|---|
+| GET | `/api/v1/evaluation-questions` | admin, academy_owner, coach | عرض مقياس 1–5 والمهارات الأساسية والأسئلة النشطة للأكاديمية. |
+| POST | `/api/v1/evaluation-questions` | academy_owner | إضافة سؤال مخصص `{key,label}`؛ المفتاح snake_case بالإنجليزية. |
+
+المهارات الأساسية: `body_position`, `leg_kick`, `arm_stroke`, `breathing` (مطلوبة)، و`turns_starts` (اختيارية). كل درجة رقم صحيح من 1 إلى 5.
+
+### Evaluations
+
+| Method | Endpoint | الصلاحية | الاستخدام |
+|---|---|---|---|
+| POST | `/api/v1/swimmers/:id/evaluations` | academy_owner, coach | إنشاء تقييم، الإصدار الأول. |
+| GET | `/api/v1/swimmers/:id/evaluations` | كل الأدوار مع صلاحية على السباح | سجل تقييمات السباح؛ يدعم `page`, `limit`, `from`, `to`. |
+| GET | `/api/v1/evaluations/:evaluationId` | كل الأدوار مع صلاحية على السباح | تفاصيل التقييم والإصدار الحالي. |
+| POST | `/api/v1/evaluations/:evaluationId/versions` | academy_owner, coach | تصحيح بإضافة إصدار جديد؛ الإصدارات القديمة تظل محفوظة. |
+| GET | `/api/v1/evaluations/:evaluationId/versions` | admin, academy_owner, coach | سجل الإصدارات بترتيب زمني. |
+| GET | `/api/v1/swimmers/:id/progress` | كل الأدوار مع صلاحية على السباح | أحدث نتيجة وتغيرها مقارنة بالتقييم السابق لكل مهارة. |
+
+مثال إنشاء تقييم أو تصحيحه:
+
+```json
+{
+  "evaluation_date": "{{todayDate}}",
+  "overall_level": "INTERMEDIATE",
+  "session_id": 12,
+  "answers": {
+    "body_position": 4,
+    "leg_kick": 3,
+    "arm_stroke": 4,
+    "breathing": 3,
+    "turns_starts": 4
+  },
+  "comment": "Keep practicing turns."
+}
+```
+
+`session_id` و`comment` اختياريان. تاريخ التقييم لا يقبل تاريخًا مستقبليًا. يمكن إضافة مفاتيح الأسئلة المخصصة التي رجعت من `GET /evaluation-questions` داخل `answers`.
+
+### Timing measurements
+
+| Method | Endpoint | الصلاحية | الاستخدام |
+|---|---|---|---|
+| POST | `/api/v1/swimmers/:id/time-trials` | academy_owner, coach | تسجيل قياس جديد، ويُحفظ الإصدار الأول تلقائيًا. |
+| GET | `/api/v1/swimmers/:id/time-trials` | كل الأدوار مع صلاحية على السباح | قائمة القياسات؛ يدعم `page`, `limit`, `from`, `to`. |
+| GET | `/api/v1/swimmers/:id/time-trials/compare?stroke=FREESTYLE&distance_m=50` | كل الأدوار مع صلاحية على السباح | مقارنة القياسات لنفس السباح والنوع والمسافة فقط. |
+| POST | `/api/v1/time-trials/:timeTrialId/versions` | academy_owner, coach | تصحيح الزمن بإضافة إصدار، دون استبدال القديم. |
+| GET | `/api/v1/time-trials/:timeTrialId/versions` | admin, academy_owner, coach | عرض سجل الإصدارات. |
+
+مثال تسجيل قياس:
+
+```json
+{
+  "stroke": "FREESTYLE",
+  "distance_m": 50,
+  "time_seconds": 42.35,
+  "trial_date": "{{todayDate}}",
+  "session_id": 12
+}
+```
+
+`trial_date` و`session_id` اختياريان. الأنواع هي `FREESTYLE`, `BACKSTROKE`, `BREASTSTROKE`, `BUTTERFLY` والمسافات `25`, `50`, `100`, `200` متر. الزمن موجب. يسمح النظام بقياس واحد لكل سباح ونوع ومسافة في الجلسة نفسها.
+
+## Week 7: Subscriptions and offline payments
+
+كل المسارات تحتاج `x-academy-id`.
+
+| Method | Endpoint | الصلاحية | الاستخدام |
+|---|---|---|---|
+| GET | `/api/v1/subscription-plans` | academy_owner, parent, swimmer | عرض الباقات النشطة. |
+| POST | `/api/v1/subscription-plans` | academy_owner | إنشاء `{name,price,duration_days}`. |
+| PATCH | `/api/v1/subscription-plans/:planId` | academy_owner | تعديل بيانات الباقة أو تعطيلها بـ`is_active:false`. |
+| POST | `/api/v1/swimmers/:id/subscriptions` | academy_owner | إنشاء `{plan_id,start_date,amount_due}` للسباح. |
+| GET | `/api/v1/subscriptions?status=ACTIVE&page=1&limit=20` | academy_owner | قائمة الاشتراكات مع المبلغ المدفوع والرصيد المتبقي. الحالة الافتراضية `ACTIVE`. |
+| GET | `/api/v1/subscriptions/:subscriptionId` | academy_owner, parent, swimmer | تفاصيل الاشتراك والرصيد؛ الأسرة ترى السباحين المرتبطين فقط. |
+| PATCH | `/api/v1/subscriptions/:subscriptionId/status` | academy_owner | تحديث الحالة إلى `ACTIVE`, `EXPIRED`, أو `CANCELLED`. |
+| POST | `/api/v1/subscriptions/:subscriptionId/payments` | academy_owner | تسجيل دفعة يدوية. |
+| GET | `/api/v1/subscriptions/:subscriptionId/payments` | academy_owner, parent, swimmer | سجل الدفعات، بما فيها الدفعات الملغاة وسبب الإلغاء. |
+| POST | `/api/v1/payments/:paymentId/void` | academy_owner | إلغاء الدفعة بسبب إلزامي، مع الاحتفاظ بسجلها. |
+
+مثال تسجيل اشتراك:
+
+```json
+{
+  "plan_id": 1,
+  "start_date": "{{todayDate}}",
+  "amount_due": 1200
+}
+```
+
+مثال تسجيل دفعة يدوية:
+
+```json
+{
+  "amount": 500,
+  "payment_date": "{{todayDate}}",
+  "method": "CASH",
+  "reference_number": "REC-2026-001"
+}
+```
+
+`method` هو `CASH` أو `BANK_TRANSFER`. لا يقبل النظام دفعة أكبر من الرصيد المتبقي. الرصيد المتبقي = قيمة الاشتراك ناقص مجموع الدفعات ذات الحالة `RECORDED`. إلغاء الدفعة يغيّرها إلى `VOIDED` مع `reason`؛ لا يوجد حذف للدفعات أو دفع إلكتروني في هذا النطاق.
+
 ## تكامل Flutter المقترح
 
 1. أنشئ `ApiClient` واحدًا يضيف `Authorization` و`x-academy-id` عند الحاجة، ويضبط `Content-Type` لطلبات JSON.
@@ -225,3 +333,7 @@ x-academy-id: <academyId>
 ## نتيجة الاختبار المحلي
 
 في 2026-12-07 تم اختبار جميع مسارات التطبيق عبر السيرفر المحلي: **76 من 76 تحقق HTTP نجح**، وشملت فحوصات إنشاء/قراءة/تعديل/حذف، صلاحيات الحضور، والأدوار المختلفة. أُنشئت بيانات مؤقتة للاختبار ثم حُذفت، وتم التحقق من عدم بقاء سجلات أو حسابات تجريبية. هذا الاختبار على قاعدة `swyft_dev` المحلية.
+
+### Week 6/7 local API verification (2026-12-11)
+
+تم تشغيل 34 تحقق HTTP لمسارات التقييمات وقياسات الزمن والاشتراكات والمدفوعات المحلية؛ نجحت كلها. شملت التحققات الصلاحيات، التقييمات وإصدارات التصحيح، قياسات الزمن والمقارنة، الرصيد المتبقي، رفض الزيادة على الرصيد، وإلغاء الدفعة مع الاحتفاظ بسجلها. أُنشئت بيانات مؤقتة ثم حُذفت، وتم التأكد من عدم بقاء حسابات أو أكاديميات أو سباحين أو مجموعات للاختبار. الاختبار على `swyft_dev` المحلي.

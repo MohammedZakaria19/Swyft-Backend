@@ -119,6 +119,41 @@
       "key": "noteId",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "todayDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "evaluationQuestionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "evaluationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "timeTrialId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "planId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "subscriptionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "paymentId",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -1373,6 +1408,585 @@
           }
         }
       ]
+    },
+    {
+      "name": "Week 6 - Evaluations",
+      "description": "Evaluation questions, versioned swimmer evaluations, and progress.",
+      "item": [
+        {
+          "name": "List evaluation questions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/evaluation-questions",
+            "description": "Staff. Requires bearer token and x-academy-id."
+          }
+        },
+        {
+          "name": "Create custom evaluation question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/evaluation-questions",
+            "description": "Academy owner only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"stream_stamina\",\n  \"label\": \"Stream stamina\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data?.id) pm.collectionVariables.set(\"evaluationQuestionId\", String(body.data?.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create swimmer evaluation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/evaluations",
+            "description": "Owner or coach. The four core answers are required; turns_starts is optional.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"evaluation_date\": \"{{todayDate}}\",\n  \"overall_level\": \"INTERMEDIATE\",\n  \"answers\": {\n    \"body_position\": 4,\n    \"leg_kick\": 3,\n    \"arm_stroke\": 4,\n    \"breathing\": 3,\n    \"turns_starts\": 4\n  },\n  \"comment\": \"Keep practicing turns.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data?.id) pm.collectionVariables.set(\"evaluationId\", String(body.data?.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List swimmer evaluations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/evaluations?page=1&limit=20",
+            "description": "Readable by staff, linked parent, or swimmer."
+          }
+        },
+        {
+          "name": "Get swimmer progress",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/progress",
+            "description": "Returns latest scores and change from the previous evaluation."
+          }
+        },
+        {
+          "name": "Get evaluation details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/evaluations/{{evaluationId}}",
+            "description": "Readable by authorized staff, linked parent, or swimmer."
+          }
+        },
+        {
+          "name": "Correct evaluation with new version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/evaluations/{{evaluationId}}/versions",
+            "description": "Adds a version; does not overwrite earlier versions.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"evaluation_date\": \"{{todayDate}}\",\n  \"overall_level\": \"INTERMEDIATE\",\n  \"answers\": {\n    \"body_position\": 4,\n    \"leg_kick\": 4,\n    \"arm_stroke\": 4,\n    \"breathing\": 3\n  },\n  \"comment\": \"Corrected assessment.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List evaluation versions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/evaluations/{{evaluationId}}/versions",
+            "description": "Staff only; returned chronologically."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Week 6 - Time Trials",
+      "description": "Swimmer time trials, matching comparisons, and immutable corrections.",
+      "item": [
+        {
+          "name": "Create swimmer time trial",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/time-trials",
+            "description": "Owner or coach. May include session_id.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stroke\": \"FREESTYLE\",\n  \"distance_m\": 50,\n  \"time_seconds\": 42.35,\n  \"trial_date\": \"{{todayDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data?.id) pm.collectionVariables.set(\"timeTrialId\", String(body.data?.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List swimmer time trials",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/time-trials?page=1&limit=20",
+            "description": "Readable by staff, linked parent, or swimmer."
+          }
+        },
+        {
+          "name": "Compare matching time trials",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/time-trials/compare?stroke=FREESTYLE&distance_m=50",
+            "description": "Compares only the same swimmer, stroke, and distance."
+          }
+        },
+        {
+          "name": "Correct time trial with new version",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/time-trials/{{timeTrialId}}/versions",
+            "description": "Adds a version; does not overwrite earlier versions.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"time_seconds\": 41.92,\n  \"change_reason\": \"Timer correction\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List time-trial versions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/time-trials/{{timeTrialId}}/versions",
+            "description": "Staff only; returned chronologically."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Week 7 - Subscriptions and Payments",
+      "description": "Subscription plans, swimmer subscriptions, offline payments, balances, and payment voiding.",
+      "item": [
+        {
+          "name": "List active subscription plans",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/subscription-plans",
+            "description": "Academy owner, linked parent, or swimmer."
+          }
+        },
+        {
+          "name": "Create subscription plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/subscription-plans",
+            "description": "Academy owner only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Monthly\",\n  \"price\": 1200,\n  \"duration_days\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data?.id) pm.collectionVariables.set(\"planId\", String(body.data?.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update subscription plan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/subscription-plans/{{planId}}",
+            "description": "Academy owner only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1250\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Subscribe swimmer to plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/subscriptions",
+            "description": "Academy owner only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan_id\": {{planId}},\n  \"start_date\": \"{{todayDate}}\",\n  \"amount_due\": 1200\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data?.id) pm.collectionVariables.set(\"subscriptionId\", String(body.data?.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List active subscriptions and balances",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/subscriptions?status=ACTIVE&page=1&limit=20",
+            "description": "Academy owner only; includes paid amount and remaining balance."
+          }
+        },
+        {
+          "name": "Get subscription details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/subscriptions/{{subscriptionId}}",
+            "description": "Owner or linked parent/swimmer."
+          }
+        },
+        {
+          "name": "Update subscription status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/subscriptions/{{subscriptionId}}/status",
+            "description": "Academy owner only. Allowed: ACTIVE, EXPIRED, CANCELLED.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Record offline payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/subscriptions/{{subscriptionId}}/payments",
+            "description": "Academy owner only. Does not allow overpayment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 500,\n  \"payment_date\": \"{{todayDate}}\",\n  \"method\": \"CASH\",\n  \"reference_number\": \"REC-2026-001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data?.id) pm.collectionVariables.set(\"paymentId\", String(body.data?.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List subscription payments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/subscriptions/{{subscriptionId}}/payments",
+            "description": "Owner or linked parent/swimmer. Includes voided audit records."
+          }
+        },
+        {
+          "name": "Void payment with reason",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/payments/{{paymentId}}/void",
+            "description": "Academy owner only. Reason is mandatory; payment history is retained.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Duplicate payment entry\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data?.payment?.id) pm.collectionVariables.set(\"voidedPaymentId\", String(body.data?.payment?.id));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const today = new Intl.DateTimeFormat(\"en-CA\", { timeZone: \"Africa/Cairo\", year: \"numeric\", month: \"2-digit\", day: \"2-digit\" }).format(new Date());",
+          "pm.collectionVariables.set(\"todayDate\", today);"
+        ]
+      }
     }
   ]
 }
