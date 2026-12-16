@@ -275,7 +275,53 @@ const voidPayment = async (req, res) => {
     remainingBalance: balanceFor(subscription).remainingBalance,
   }, "تم إلغاء الدفعة مع الاحتفاظ بسجلها");
 };
-
+const getSwimmerFinancialSummary = async (req, res) => {//الملخص المالي لسباح واحد
+  const academyId = await resolveAcademyId(req);
+  const swimmerId = req.validated.params.id;
+  let swimmer;
+  if (isFamily(req.user)) {
+    swimmer = await findForFamily(swimmerId, req.user, academyId);
+  } else {swimmer = await findSwimmer(swimmerId, academyId, req.user);}
+  const subscriptions = await prisma.swimmerSubscription.findMany({
+    where: {
+      academyId,
+      swimmerId: swimmer.id,},
+    include: subscriptionInclude,
+    orderBy: { startDate: "desc" }, });
+  const items = subscriptions.map((subscription) => {
+    const balance = balanceFor(subscription);
+        // الاشتراك الملغي ملوش رصيد متبقي
+    if (subscription.status === "CANCELLED") {
+      return { ...formatSubscription(subscription), remainingBalance: 0, paymentStatus: null };}
+    const paymentStatus =
+      balance.remainingBalance === 0
+        ? "PAID"
+        : balance.paidAmount > 0
+          ? "PARTIALLY_PAID"
+          : "UNPAID";
+    return {
+      ...formatSubscription(subscription),
+      paymentStatus,};});
+  const totals = items.reduce(
+    (result, item) => ({
+      amountDue: result.amountDue + cents(item.amountDue),
+      paidAmount: result.paidAmount + cents(item.paidAmount),
+      remainingBalance:
+        result.remainingBalance + cents(item.remainingBalance),}), {
+      amountDue: 0,
+      paidAmount: 0,
+      remainingBalance: 0,});
+  success(
+    res,{
+      swimmer: {
+        id: swimmer.id,
+        fullName: swimmer.fullName, },
+      totals: {
+        amountDue: totals.amountDue / 100,
+        paidAmount: totals.paidAmount / 100,
+        remainingBalance: totals.remainingBalance / 100,},
+      subscriptions: items,},
+    "تم جلب الملخص المالي للسباح");};
 module.exports = {
   listPlans,
   createPlan,
@@ -287,4 +333,5 @@ module.exports = {
   recordPayment,
   listPayments,
   voidPayment,
+   getSwimmerFinancialSummary,//ملخص الفلوس لسباح واحد
 };
