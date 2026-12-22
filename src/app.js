@@ -14,6 +14,8 @@ const performanceRoutes = require("./routes/performance.routes");
 const subscriptionRoutes = require("./routes/subscription.routes");
 const evaluationViewRoutes = require("./routes/evaluationView.routes");//w6
 const outstandingRoutes = require("./routes/outstanding.routes");//w7
+const reportRoutes = require("./routes/report.routes");//8
+
 const app = express();
 
 app.use(express.json());
@@ -40,6 +42,8 @@ app.use("/api/v1", performanceRoutes);
 app.use("/api/v1", subscriptionRoutes);
 app.use("/api/v1", evaluationViewRoutes);//w6
 app.use("/api/v1", outstandingRoutes);//w7
+app.use("/api/v1", reportRoutes);//w8
+
 app.use(notFound);
 app.use(errorHandler);
 
