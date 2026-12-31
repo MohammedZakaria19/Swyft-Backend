@@ -14,6 +14,7 @@ const createSchedule = z
   .object({
     group_id: z.number().int().positive(),
     pool_id: z.number().int().positive(),
+    branch_id: z.number().int().positive().optional(),
     day_of_week: z.number().int().min(0).max(6, "اليوم من 0 (الأحد) إلى 6 (السبت)"),
     start_time: timeHHMM,
     end_time: timeHHMM,
@@ -32,6 +33,7 @@ const createSchedule = z
 const updateSchedule = z
   .object({
     pool_id: z.number().int().positive().optional(),
+    branch_id: z.number().int().positive().optional(),
     day_of_week: z.number().int().min(0).max(6).optional(),
     start_time: timeHHMM.optional(),
     end_time: timeHHMM.optional(),
