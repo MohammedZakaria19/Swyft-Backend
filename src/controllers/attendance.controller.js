@@ -82,7 +82,7 @@ const list = async (req, res) => {
 
   const items = swimmers.map((swimmer) => {
     const record = bySwimmer.get(swimmer.id);
-    summary[record ? record.status : "unrecorded"] += 1;
+    summary[record && record.status !== "pending" ? record.status : "unrecorded"] += 1;
 
     return {
       swimmer,

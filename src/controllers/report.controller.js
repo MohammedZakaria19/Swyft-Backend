@@ -184,10 +184,10 @@ const groupPerformance = async (req, res) => {
   const levels = { BEGINNER: 0, INTERMEDIATE: 0, ADVANCED: 0 };
   const sums = {};
   for (const v of latest.values()) {
-    levels[v.overallLevel] += 1;
+    if (v.overallLevel) levels[v.overallLevel] += 1;
     for (const { skill, score } of v.scores) {
       sums[skill] ??= { total: 0, count: 0 };
-      sums[skill].total += score;
+      sums[skill].total += Number(score);
       sums[skill].count += 1;
     }
   }
@@ -222,7 +222,7 @@ const groupPerformance = async (req, res) => {
                 evaluatedOn: localDateOf(v.evaluatedOn, "UTC"),
                 overallLevel: v.overallLevel,
                 averageScore: v.scores.length
-                  ? round1(v.scores.reduce((t, s) => t + s.score, 0) / v.scores.length)
+                  ? round1(v.scores.reduce((t, s) => t + Number(s.score), 0) / v.scores.length)
                   : null,
               }
             : null,

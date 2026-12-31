@@ -163,6 +163,11 @@
     {
       "key": "recommendationId",
       "value": "1"
+    },
+    {
+      "key": "trialId",
+      "value": "1",
+      "type": "string"
     }
   ],
   "item": [
@@ -2377,6 +2382,284 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"status\": \"approved\",\n  \"comment\": \"مناسب للسباح\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Flutter Contract",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/flutter/auth/login",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{loginEmail}}\",\n  \"password\": \"{{loginPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Coach home",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/flutter/coach/home",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Groups",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/flutter/groups",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Group detail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/flutter/groups/{{groupId}}?sort=lane",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Attendance",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/flutter/attendance?date={{todayDate}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Save attendance",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/flutter/attendance",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{todayDate}}\",\n  \"sessions\": [\n    {\n      \"sessionId\": \"{{sessionId}}\",\n      \"records\": [\n        {\n          \"swimmerId\": \"{{swimmerId}}\",\n          \"status\": \"present\",\n          \"checkInTime\": null,\n          \"note\": null\n        }\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Swimmer profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/flutter/swimmers/{{swimmerId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Add note",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/flutter/swimmers/{{swimmerId}}/notes",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Focus on breathing.\",\n  \"sessionId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Evaluation context",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/flutter/evaluations/context?swimmerId={{swimmerId}}&type=morning",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Submit evaluation",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/flutter/evaluations",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"swimmerId\": \"{{swimmerId}}\",\n  \"trialId\": \"{{trialId}}\",\n  \"type\": \"morning\",\n  \"metrics\": [\n    {\n      \"key\": \"dive_breakout\",\n      \"score\": 5\n    }\n  ],\n  \"note\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "AI summary",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/flutter/ai/summary",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"swimmerId\": \"{{swimmerId}}\",\n  \"trialId\": \"{{trialId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "AI drills",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/flutter/ai/drills",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"swimmerId\": \"{{swimmerId}}\",\n  \"trialId\": \"{{trialId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Coach profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/flutter/coach/profile",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update coach preferences",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/flutter/coach/profile",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferences\": {\n    \"language\": \"en\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"

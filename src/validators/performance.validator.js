@@ -49,6 +49,7 @@ const distance = z.coerce.number().int().refine((value) => [25, 50, 100, 200].in
 const compareQuery = z.object({ stroke, distance_m: distance });
 
 const createTimeTrial = z.object({
+  trial_type: z.enum(["morning", "drills", "endurance"]).optional(),
   stroke,
   distance_m: distance,
   time_seconds: z.number().finite().positive(),

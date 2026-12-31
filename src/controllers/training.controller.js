@@ -57,11 +57,12 @@ async function generate(req, res) {
   ]);
   const versions = evaluations.flatMap((e) => e.versions).sort((a, b) =>
     b.evaluatedOn - a.evaluatedOn || b.id - a.id);
-  if (!versions.length) throw new AppError(422, "MISSING_LEVEL", "يلزم تقييم لتحديد مستوى السباح");
+  const levelVersion = versions.find((v) => v.overallLevel);
+  if (!levelVersion) throw new AppError(422, "MISSING_LEVEL", "يلزم تقييم لتحديد مستوى السباح");
   const assessments = versions.filter((v) => v.style).map((v) => ({
     assessment_id: v.id, swimmer_id: swimmer.id, date: dateOnly(v.evaluatedOn),
-    technical: v.scores.filter((s) => skills.has(s.skill)).map((s) => ({
-      skill: s.skill, style: v.style.toLowerCase(), score: s.score,
+    technical: v.scores.filter((s) => skills.has(s.skill) && Number.isInteger(Number(s.score)) && Number(s.score) >= 1 && Number(s.score) <= 5).map((s) => ({
+      skill: s.skill, style: v.style.toLowerCase(), score: Number(s.score),
     })),
     performance: [],
   })).filter((a) => a.technical.length);
@@ -82,7 +83,7 @@ async function generate(req, res) {
   let report = null;
   if (assessments.length) report = await callAi("/strengths-weaknesses/analyze", { assessments });
   const payload = {
-    swimmer_id: swimmer.id, skill_level: versions[0].overallLevel.toLowerCase(),
+    swimmer_id: swimmer.id, skill_level: levelVersion.overallLevel.toLowerCase(),
     training_goals: swimmer.trainingGoals, f2_report: report,
     performance_history: trials.filter((t) => t.versions.length).map((t) => ({
       stroke: t.stroke.toLowerCase(), distance_m: t.distanceM,

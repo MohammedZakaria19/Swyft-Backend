@@ -16,6 +16,7 @@ const branchPoolRoutes = require("./routes/branchPool.routes");
 const outstandingRoutes = require("./routes/outstanding.routes");
 const reportRoutes = require("./routes/report.routes");//w7
 const trainingRoutes = require("./routes/training.routes");
+const flutterRoutes = require("./routes/flutter.routes");
 const app = express();
 
 app.use(express.json());
@@ -29,6 +30,7 @@ app.get("/api/v1/health", (req, res) => {
   res.json({ success: true, message: "Swyft API is running", data: null });
 });
 
+app.use("/api/flutter", flutterRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/academies", academyRoutes);
 app.use("/api/coaches", coachRoutes);

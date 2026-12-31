@@ -21,6 +21,8 @@ enum MembershipStatus {
 }
 
 model User {
+  phone String? @db.VarChar(30)
+  coachProfile Json? @map("coach_profile")
   trainingHistoryRecorded TrainingHistory[] @relation("TrainingHistoryRecorder")
   trainingPlansCreated TrainingPlan[] @relation("TrainingPlanCreator")
   trainingReviews TrainingRecommendation[] @relation("TrainingReviewer")
@@ -94,7 +96,17 @@ model CoachMembership {
   @@index([academyId])
 }
 
+enum GroupCategory {
+  competitive
+  junior
+  beginners
+  masters
+}
+
 model Group {
+  category GroupCategory?
+  division String? @db.VarChar(100)
+  levelLabel String? @map("level_label") @db.VarChar(100)
   id            Int            @id @default(autoincrement())
   name          String
   coachId       Int
@@ -171,6 +183,10 @@ model PoolLane {
 
 // ===== أسبوع 3 =====
 model Swimmer {
+  profileDetails Json? @map("profile_details")
+  levelNumber Int? @map("level_number")
+  specialty String? @db.VarChar(100)
+  imageUrl String? @map("image_url") @db.VarChar(1000)
   trainingGoals String[] @default([]) @map("training_goals")
   trainingHistory TrainingHistory[]
   trainingPlans TrainingPlan[]
@@ -226,7 +242,15 @@ enum SessionStatus {
   @@map("session_status")
 }
 
+enum DeckStatus {
+  on_deck
+  off_deck
+  @@map("deck_status")
+}
+
 model SwimmerGroup {
+  deckStatus DeckStatus? @map("deck_status")
+  laneNumber Int? @map("lane_number")
   id        Int       @id @default(autoincrement())
   academyId Int       @map("academy_id")
   swimmerId Int       @map("swimmer_id")
@@ -308,6 +332,7 @@ model SessionLane {
 
 // ===== week 5 =====
 enum AttendanceStatus {
+  pending
   present
   absent
   late
@@ -317,6 +342,7 @@ enum AttendanceStatus {
 }
 
 model Attendance {
+  checkInTime DateTime? @map("check_in_time")
   id         Int              @id @default(autoincrement())
   academyId  Int              @map("academy_id")
   sessionId  Int              @map("session_id")
@@ -365,6 +391,8 @@ enum OverallLevel {
 }
 // ===== week 6: evaluations =====
 model Evaluation {
+  timeTrialId Int? @map("time_trial_id")
+  timeTrial TimeTrial? @relation(fields: [timeTrialId], references: [id])
   id        Int      @id @default(autoincrement())
   academyId Int      @map("academy_id")
   swimmerId Int      @map("swimmer_id")
@@ -387,7 +415,7 @@ model EvaluationVersion {
   evaluationId Int      @map("evaluation_id")
   version      Int
   evaluatedOn  DateTime @map("evaluated_on") @db.Date
-  overallLevel OverallLevel @map("overall_level")
+  overallLevel OverallLevel? @map("overall_level")
   style        SwimStroke?
   comment      String?  @db.VarChar(1000)
   recordedBy   Int      @map("recorded_by")
@@ -420,7 +448,16 @@ enum SwimStroke {
   @@map("swim_stroke")
 }
 
+enum TrialType {
+  morning
+  drills
+  endurance
+  @@map("trial_type")
+}
+
 model TimeTrial {
+  type TrialType?
+  evaluations Evaluation[]
   id         Int       @id @default(autoincrement())
   academyId  Int       @map("academy_id")
   swimmerId  Int       @map("swimmer_id")

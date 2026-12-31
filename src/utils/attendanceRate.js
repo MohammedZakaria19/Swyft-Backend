@@ -33,7 +33,7 @@ const computeAttendanceRate = ({ sessions, memberships, asOf, tz }) => {
     if (!wasEnrolled(memberships, s.groupId, day)) continue;
 
     const status = s.attendance?.status;
-    if (!status) {
+    if (!status || status === "pending") {
       unrecorded += 1; // مفيش تسجيل ≠ غياب
       continue;
     }
