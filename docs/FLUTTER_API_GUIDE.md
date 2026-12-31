@@ -148,18 +148,34 @@ x-academy-id: <academyId>
 | GET | `/api/v1/groups/:id/swimmers` | admin, academy_owner, coach صاحب المجموعة | —؛ قائمة العضويات والسباحين داخل `data`. |
 | PATCH | `/api/v1/groups/:id/swimmers/:enrollmentId` | admin, academy_owner | `{left_at}`؛ يحدد آخر يوم للعضوية، والرد داخل `data`. |
 
+## Academy branches and pools
+كل المسارات تحتاج `x-academy-id`. الفرع تابع للأكاديمية، وكل مسبح تابع لفرع.
+
+| Method | Endpoint | الدور | الاستخدام |
+|---|---|---|---|
+| GET | `/api/v1/branches` | كل الأدوار المسموحة للأكاديمية | قائمة الفروع. يدعم `status` اختياريًا. |
+| POST | `/api/v1/branches` | admin, academy_owner | `{name,address?,phone?,status?}`، يرجع الفرع داخل `data` بحالة 201. |
+| GET | `/api/v1/branches/:id` | كل الأدوار المسموحة للأكاديمية | تفاصيل الفرع. |
+| PATCH | `/api/v1/branches/:id` | admin, academy_owner | تعديل الاسم أو العنوان أو الهاتف أو الحالة. |
+| GET | `/api/v1/pools` | كل الأدوار المسموحة للأكاديمية | قائمة المسابح، مع `branch_id` و`status` اختياريين. |
+| POST | `/api/v1/pools` | admin, academy_owner | `{branch_id,name,length_meters,location?,status?}`، يرجع المسبح والفرع داخل `data` بحالة 201. |
+| GET | `/api/v1/pools/:id` | كل الأدوار المسموحة للأكاديمية | تفاصيل المسبح والفرع. |
+| PATCH | `/api/v1/pools/:id` | admin, academy_owner | تعديل بيانات المسبح أو الفرع التابع له. |
+
+الحالة `active` أو `inactive`. الطول بالمتر كرقم موجب حتى منزلتين عشريتين.
+
 ## Schedules
 كل المسارات تحتاج `x-academy-id`.
 
 | Method | Endpoint | الدور | Body / Query والرد |
 |---|---|---|---|
 | GET | `/api/v1/schedules` | admin, academy_owner | —؛ قائمة الجداول داخل `data`. |
-| POST | `/api/v1/schedules` | admin, academy_owner | `{group_id,pool_id,day_of_week,start_time,end_time,start_date,end_date?}`. `day_of_week`: الأحد 0 إلى السبت 6؛ النهاية بعد البداية. `201`, الجدول داخل `data`. |
+| POST | `/api/v1/schedules` | admin, academy_owner | `{group_id,pool_id,branch_id?,day_of_week,start_time,end_time,start_date,end_date?}`. `day_of_week`: الأحد 0 إلى السبت 6؛ النهاية بعد البداية. `201`, الجدول داخل `data`. |
 | GET | `/api/v1/schedules/:id` | كل الأدوار مع صلاحية على الأكاديمية/المجموعة | —؛ الجدول داخل `data`. |
-| PATCH | `/api/v1/schedules/:id` | admin, academy_owner | حقل واحد أو أكثر من `pool_id`, `day_of_week`, `start_time`, `end_time`, `end_date` (تقبل null), `status` (`active/inactive`). |
+| PATCH | `/api/v1/schedules/:id` | admin, academy_owner | حقل واحد أو أكثر من `pool_id`, `branch_id`, `day_of_week`, `start_time`, `end_time`, `end_date` (تقبل null), `status` (`active/inactive`). |
 | POST | `/api/v1/schedules/:id/sessions` | admin, academy_owner | `{from,to}` تاريخان `YYYY-MM-DD`؛ يولد الجلسات المطابقة ليوم الجدول، ويرجع `{created,skipped}` داخل `data`. الفترة القصوى سنة. |
 
-لا يوجد API لإنشاء حمام السباحة أو الحارات في هذه النسخة؛ يجب أن تكون `pool_id` و`lane_ids` موجودة مسبقًا في الأكاديمية.
+يرجع الجدول `branchId` من فرع المسبح. عند إرسال `branch_id` يتحقق النظام من تطابقه مع المسبح. لتعيين الحارات يجب أن تكون `lane_ids` موجودة مسبقًا.
 
 ## Sessions
 كل المسارات تحتاج `x-academy-id`.
@@ -243,6 +259,7 @@ x-academy-id: <academyId>
 {
   "evaluation_date": "{{todayDate}}",
   "overall_level": "INTERMEDIATE",
+  "style": "FREESTYLE",
   "session_id": 12,
   "answers": {
     "body_position": 4,
@@ -254,6 +271,8 @@ x-academy-id: <academyId>
   "comment": "Keep practicing turns."
 }
 ```
+
+`style` مطلوب عند إنشاء التقييم أو إصدار جديد. القيم `FREESTYLE`, `BACKSTROKE`, `BREASTSTROKE`, `BUTTERFLY`. يظهر في `currentVersion.style` وفي كل إصدار من سجل الإصدارات. الإصدارات القديمة التي لم يسجل لها نوع ترجع `null`.
 
 `session_id` و`comment` اختياريان. تاريخ التقييم لا يقبل تاريخًا مستقبليًا. يمكن إضافة مفاتيح الأسئلة المخصصة التي رجعت من `GET /evaluation-questions` داخل `answers`.
 
@@ -321,6 +340,20 @@ x-academy-id: <academyId>
 
 `method` هو `CASH` أو `BANK_TRANSFER`. لا يقبل النظام دفعة أكبر من الرصيد المتبقي. الرصيد المتبقي = قيمة الاشتراك ناقص مجموع الدفعات ذات الحالة `RECORDED`. إلغاء الدفعة يغيّرها إلى `VOIDED` مع `reason`؛ لا يوجد حذف للدفعات أو دفع إلكتروني في هذا النطاق.
 
+## Week 8: Dashboard and reports
+كل المسارات تحتاج `x-academy-id`.
+
+| Method | Endpoint | الدور | الاستخدام |
+|---|---|---|---|
+| GET | `/api/v1/dashboard/overview` | admin, academy_owner | أعداد السباحين والمدربين والمجموعات والجلسات اليوم، وملخص الحضور والماليات. |
+| GET | `/api/v1/reports/attendance` | admin, academy_owner | تقرير آخر 28 يومًا. يدعم `asOf` و`group_id` اختياريًا. |
+| GET | `/api/v1/reports/groups/:id/performance` | admin, academy_owner | مستويات أحدث تقييم ومتوسط المهارات وحضور المجموعة. |
+| GET | `/api/v1/reports/finance` | academy_owner | الدفعات المسجلة والملغاة والمستحقات. يدعم `from` و`to`. |
+
+نسبة الحضور تستبعد الجلسات الملغاة والمستقبلية. الجلسة التي لم يسجل لها حضور لا تحسب غيابًا. أقل من 4 جلسات مسجلة مؤهلة ترجع بيانات غير كافية. الحد المستخدم للتنبيه 60%.
+
+التقرير المالي يعرض المستحقات الحالية، ويحسب المحصل خلال الفترة المطلوبة. الفترة الافتراضية آخر 28 يومًا.
+
 ## تكامل Flutter المقترح
 
 1. أنشئ `ApiClient` واحدًا يضيف `Authorization` و`x-academy-id` عند الحاجة، ويضبط `Content-Type` لطلبات JSON.
@@ -337,3 +370,35 @@ x-academy-id: <academyId>
 ### Week 6/7 local API verification (2026-12-11)
 
 تم تشغيل 34 تحقق HTTP لمسارات التقييمات وقياسات الزمن والاشتراكات والمدفوعات المحلية؛ نجحت كلها. شملت التحققات الصلاحيات، التقييمات وإصدارات التصحيح، قياسات الزمن والمقارنة، الرصيد المتبقي، رفض الزيادة على الرصيد، وإلغاء الدفعة مع الاحتفاظ بسجلها. أُنشئت بيانات مؤقتة ثم حُذفت، وتم التأكد من عدم بقاء حسابات أو أكاديميات أو سباحين أو مجموعات للاختبار. الاختبار على `swyft_dev` المحلي.
+
+## Week 9: F4 — Training Recommendations
+
+تحتاج المسارات إلى `Authorization: Bearer <token>` و`x-academy-id`. يحدد مستوى السباح من أحدث تقييم، وتُرسل آخر نسخة من كل محاولة وقت. يحوّل الباك التقييمات إلى F2 ثم يرسل التقرير إلى F4. التوصيات تحفظ للمراجعة ولا تعني تنفيذ التمرين.
+
+| Method | Endpoint | الاستخدام |
+|---|---|---|
+| GET | `/api/v1/swimmers/:id/training-goals` | جلب الأهداف |
+| PUT | `/api/v1/swimmers/:id/training-goals` | حفظ الأهداف |
+| GET | `/api/v1/swimmers/:id/training-history` | التمارين المنفذة |
+| POST | `/api/v1/swimmers/:id/training-history` | تسجيل تمرين تم تنفيذه |
+| POST | `/api/v1/swimmers/:id/training-recommendations` | توليد وحفظ توصيات بحالة pending |
+| GET | `/api/v1/swimmers/:id/training-recommendations` | الخطط والتوصيات وحالات المراجعة |
+| PATCH | `/api/v1/training-recommendations/:recommendationId/review` | موافقة أو رفض المدرب |
+
+القراءة للمالك والمدرب وadmin. الكتابة للمالك والمدرب ضمن الأكاديمية والمجموعات المسموح بها. لا يمكن مراجعة التوصية مرتين.
+
+```json
+{"training_goals":["speed","technique"]}
+```
+
+```json
+{"exercise_id":"EX001","performed_on":"2026-11-20","notes":"Completed"}
+```
+
+```json
+{"status":"approved","comment":"مناسب للسباح"}
+```
+
+الأهداف المتاحة speed وendurance وtechnique. يحتفظ الباك ببيانات التوصية الأصلية في `details` وبحالة المراجعة في `status` مع `reviewedBy` و`reviewedAt` و`reviewComment`. سجل التنفيذ مستقل، ولا يسجل بمجرد الموافقة. مصدر معرفات التمارين كتالوج F4 لدى فريق AI، ويحتاج اعتماد المدربين. حاليًا يستبعد F4 كل التمارين المسجلة سابقًا دون حد زمني.
+
+اضبط `AI_BASE_URL` في بيئة تشغيل الباك، مثل `http://127.0.0.1:8000` عند تشغيل FastAPI محليًا. يلزم عنوان يمكن للباك الوصول إليه في النشر. عند غياب الخدمة يرجع 503. إذا لم توجد أهداف أو تقييم يرجع 422. الرد الناجح قد يحتوي قائمة فارغة وتحذيرات داخل metadata.

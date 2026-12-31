@@ -154,6 +154,15 @@
       "key": "paymentId",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "branchId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "recommendationId",
+      "value": "1"
     }
   ],
   "item": [
@@ -357,6 +366,191 @@
             "method": "GET",
             "url": "{{baseUrl}}/api/academies/{{academyId}}/groups",
             "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Academy Branches and Pools",
+      "item": [
+        {
+          "name": "Create branch",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/branches",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Main Branch\",\n  \"address\": \"Cairo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data?.id) pm.collectionVariables.set(\"branchId\", String(body.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List branches",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/branches",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get branch",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/branches/{{branchId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update branch",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/branches/{{branchId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Main Branch\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create pool",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/pools",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"branch_id\": {{branchId}},\n  \"name\": \"Main Pool\",\n  \"length_meters\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.data?.id) pm.collectionVariables.set(\"poolId\", String(body.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List pools by branch",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/pools?branch_id={{branchId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get pool",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/pools/{{poolId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update pool",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/pools/{{poolId}}",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Main Pool\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         }
       ]
@@ -884,7 +1078,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"group_id\":{{groupId}},\"pool_id\":{{poolId}},\"day_of_week\":1,\"start_time\":\"18:00\",\"end_time\":\"19:00\",\"start_date\":\"2026-12-01\",\"end_date\":\"2026-12-31\"}",
+              "raw": "{\"group_id\":{{groupId}},\"pool_id\":{{poolId}},\"branch_id\":{{branchId}},\"day_of_week\":1,\"start_time\":\"18:00\",\"end_time\":\"19:00\",\"start_date\":\"2026-12-01\",\"end_date\":\"2026-12-31\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1484,7 +1678,7 @@
             "description": "Owner or coach. The four core answers are required; turns_starts is optional.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"evaluation_date\": \"{{todayDate}}\",\n  \"overall_level\": \"INTERMEDIATE\",\n  \"answers\": {\n    \"body_position\": 4,\n    \"leg_kick\": 3,\n    \"arm_stroke\": 4,\n    \"breathing\": 3,\n    \"turns_starts\": 4\n  },\n  \"comment\": \"Keep practicing turns.\"\n}",
+              "raw": "{\n  \"evaluation_date\": \"{{todayDate}}\",\n  \"overall_level\": \"INTERMEDIATE\",\n  \"answers\": {\n    \"body_position\": 4,\n    \"leg_kick\": 3,\n    \"arm_stroke\": 4,\n    \"breathing\": 3,\n    \"turns_starts\": 4\n  },\n  \"comment\": \"Keep practicing turns.\",\n  \"style\": \"FREESTYLE\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1565,7 +1759,7 @@
             "description": "Adds a version; does not overwrite earlier versions.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"evaluation_date\": \"{{todayDate}}\",\n  \"overall_level\": \"INTERMEDIATE\",\n  \"answers\": {\n    \"body_position\": 4,\n    \"leg_kick\": 4,\n    \"arm_stroke\": 4,\n    \"breathing\": 3\n  },\n  \"comment\": \"Corrected assessment.\"\n}",
+              "raw": "{\n  \"evaluation_date\": \"{{todayDate}}\",\n  \"overall_level\": \"INTERMEDIATE\",\n  \"answers\": {\n    \"body_position\": 4,\n    \"leg_kick\": 4,\n    \"arm_stroke\": 4,\n    \"breathing\": 3\n  },\n  \"comment\": \"Corrected assessment.\",\n  \"style\": \"FREESTYLE\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1973,6 +2167,223 @@
               }
             }
           ]
+        },
+        {
+          "name": "List outstanding balances",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/outstanding-balances?page=1&limit=20",
+            "description": "Academy owner. Lists subscriptions with a remaining balance. Optional query parameters: payment_status (UNPAID, PARTIALLY_PAID, OVERDUE), swimmer_id."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Week 8 - Dashboard and Reports",
+      "item": [
+        {
+          "name": "Dashboard overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/dashboard/overview"
+          }
+        },
+        {
+          "name": "Attendance report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/attendance?asOf={{todayDate}}"
+          }
+        },
+        {
+          "name": "Group performance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/groups/{{groupId}}/performance"
+          }
+        },
+        {
+          "name": "Finance report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/reports/finance"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Week 9 - Training Recommendations",
+      "item": [
+        {
+          "name": "Set training goals",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/training-goals",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"training_goals\": [\n    \"speed\",\n    \"technique\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get training goals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/training-goals"
+          }
+        },
+        {
+          "name": "Record completed exercise",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/training-history",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exercise_id\": \"EX001\",\n  \"performed_on\": \"{{todayDate}}\",\n  \"notes\": \"Completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List training history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/training-history"
+          }
+        },
+        {
+          "name": "Generate recommendations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/training-recommendations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b = pm.response.json(); if (b.data?.recommendations?.[0]?.id) pm.collectionVariables.set(\"recommendationId\", String(b.data.recommendations[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List recommendations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/swimmers/{{swimmerId}}/training-recommendations"
+          }
+        },
+        {
+          "name": "Review recommendation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-academy-id",
+                "value": "{{academyId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/training-recommendations/{{recommendationId}}/review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"comment\": \"مناسب للسباح\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     }

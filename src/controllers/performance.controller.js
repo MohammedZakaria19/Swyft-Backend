@@ -106,11 +106,13 @@ const validateAnswerKeys = async (academyId, answerMap) => {
   }
 };
 
-const formatEvaluationVersion = (version) => ({
+const formatEvaluationVersion = (version, swimmerId) => ({
+  swimmerId,
   id: version.id,
   version: version.version,
   evaluatedOn: localDateOf(version.evaluatedOn, "UTC"),
   overallLevel: version.overallLevel,
+  style: version.style,
   comment: version.comment,
   scores: Object.fromEntries(version.scores.map(({ skill, score }) => [skill, score])),
   recordedBy: version.recorder,
@@ -126,8 +128,8 @@ const formatEvaluation = (evaluation) => {
     sessionId: evaluation.sessionId,
     createdBy: evaluation.creator,
     createdAt: evaluation.createdAt,
-    currentVersion: versions[0] ? formatEvaluationVersion(versions[0]) : null,
-    ...(versions.length > 1 && { versions: versions.map(formatEvaluationVersion) }),
+    currentVersion: versions[0] ? formatEvaluationVersion(versions[0], evaluation.swimmerId) : null,
+    ...(versions.length > 1 && { versions: versions.map((version) => formatEvaluationVersion(version, evaluation.swimmerId)) }),
   };
 };
 
@@ -183,6 +185,7 @@ const createEvaluationVersionRecord = async (tx, evaluationId, body, userId, ver
       version,
       evaluatedOn: dateValue(body.evaluation_date),
       overallLevel: body.overall_level,
+      style: body.style,
       comment: body.comment ?? null,
       recordedBy: userId,
       scores: {
@@ -304,7 +307,7 @@ const listEvaluationVersions = async (req, res) => {
   const evaluation = await findEvaluation(req.validated.params.evaluationId, academyId, req.user);
   success(res, {
     evaluationId: evaluation.id,
-    items: [...evaluation.versions].sort((a, b) => a.version - b.version).map(formatEvaluationVersion),
+    items: [...evaluation.versions].sort((a, b) => a.version - b.version).map((version) => formatEvaluationVersion(version, evaluation.swimmerId)),
   }, "تم جلب إصدارات التقييم");
 };
 

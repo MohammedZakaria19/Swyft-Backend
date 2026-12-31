@@ -143,3 +143,11 @@ Apply the final local development migration after the Week 6 and 7 schema is com
 ```powershell
 npx prisma migrate dev
 ```
+
+## Week 8: Dashboard and Reports
+
+The API provides academy dashboard, attendance, group performance, and finance reports under /api/v1. Reports use x-academy-id. See docs/FLUTTER_API_GUIDE.md and the Postman collection for the endpoints and filters.
+
+## Week 9: Training Recommendations
+
+Set `AI_BASE_URL` in the backend environment to the reachable FastAPI root (locally `http://127.0.0.1:8000`). The service provides F2 analysis and F4 recommendations. Configure the URL before generating recommendations. Apply migrations with `npx prisma migrate deploy` and generate the client with `npx prisma generate`. See `docs/FLUTTER_API_GUIDE.md` and the Week 9 Postman folder for the request sequence.

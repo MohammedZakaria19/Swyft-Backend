@@ -4,15 +4,21 @@ const { success } = require("../utils/response");
 const { resolveAcademyId, swimmerIdsOf } = require("../utils/academyAccess");
 const { localToUtc, dayOfWeekOf, addDays } = require("../utils/time");
 
-const checkGroupAndPool = async (groupId, poolId, academyId) => {
+const schedulePool = { pool: { select: { branchId: true } } };
+const formatSchedule = ({ pool, ...schedule }) => ({ ...schedule, branchId: pool.branchId });
+
+const checkGroupAndPool = async (groupId, poolId, academyId, branchId) => {
   const group = await prisma.group.findFirst({ where: { id: groupId, academyId } });
   if (!group) throw new AppError(404, "NOT_FOUND", "الجروب غير موجود");
   const pool = await prisma.pool.findFirst({ where: { id: poolId, academyId } });
   if (!pool) throw new AppError(404, "NOT_FOUND", "حمام السباحة غير موجود");
+  if (branchId !== undefined && pool.branchId !== branchId) {
+    throw new AppError(422, "VALIDATION_ERROR", "المسبح لا يتبع الفرع المحدد");
+  }
 };
 
 const findSchedule = async (id, academyId) => {
-  const s = await prisma.schedule.findFirst({ where: { id, academyId } });
+  const s = await prisma.schedule.findFirst({ where: { id, academyId }, include: schedulePool });
   if (!s) throw new AppError(404, "NOT_FOUND", "الجدول غير موجود");
   return s;
 };
@@ -21,9 +27,10 @@ const list = async (req, res) => {
   const academyId = await resolveAcademyId(req);
   const items = await prisma.schedule.findMany({
     where: { academyId },
+    include: schedulePool,
     orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
   });
-  success(res, items, "تم جلب الجداول");
+  success(res, items.map(formatSchedule), "تم جلب الجداول");
 };
 
 
@@ -34,9 +41,10 @@ const getOne = async (req, res) => {
   if (req.user.role === "coach") {
     const s = await prisma.schedule.findFirst({
       where: { id, academyId, group: { coachId: req.user.userId } },
+      include: schedulePool,
     });
     if (!s) throw new AppError(404, "NOT_FOUND", "الجدول غير موجود");
-    return success(res, s, "تم جلب الجدول");
+    return success(res, formatSchedule(s), "تم جلب الجدول");
   }
 
   if (req.user.role === "parent" || req.user.role === "swimmer") {
@@ -55,22 +63,23 @@ const getOne = async (req, res) => {
           },
         },
       },
+      include: schedulePool,
     });
 
     if (!s) throw new AppError(404, "NOT_FOUND", "الجدول غير موجود");
 
-    return success(res, s, "تم جلب الجدول");
+    return success(res, formatSchedule(s), "تم جلب الجدول");
   }
 
   const s = await findSchedule(id, academyId);
-  success(res, s, "تم جلب الجدول");
+  success(res, formatSchedule(s), "تم جلب الجدول");
 };
 
 
 const create = async (req, res) => {
   const academyId = await resolveAcademyId(req);
   const b = req.body;
-  await checkGroupAndPool(b.group_id, b.pool_id, academyId);
+  await checkGroupAndPool(b.group_id, b.pool_id, academyId, b.branch_id);
 
   const s = await prisma.schedule.create({
     data: {
@@ -83,8 +92,9 @@ const create = async (req, res) => {
       startDate: new Date(b.start_date),
       endDate: b.end_date ? new Date(b.end_date) : null,
     },
+    include: schedulePool,
   });
-  success(res, s, "تم إنشاء الجدول", 201);
+  success(res, formatSchedule(s), "تم إنشاء الجدول", 201);
 };
 
 const update = async (req, res) => {
@@ -92,7 +102,9 @@ const update = async (req, res) => {
   const current = await findSchedule(req.validated.params.id, academyId);
   const b = req.body;
 
-  if (b.pool_id) await checkGroupAndPool(current.groupId, b.pool_id, academyId);
+  if (b.pool_id || b.branch_id !== undefined) {
+    await checkGroupAndPool(current.groupId, b.pool_id ?? current.poolId, academyId, b.branch_id);
+  }
   const start = b.start_time ?? current.startTime;
   const end = b.end_time ?? current.endTime;
   if (end <= start) {
@@ -109,8 +121,9 @@ const update = async (req, res) => {
       ...(b.end_date !== undefined && { endDate: b.end_date ? new Date(b.end_date) : null }),
       ...(b.status && { status: b.status }),
     },
+    include: schedulePool,
   });
-  success(res, s, "تم تعديل الجدول");
+  success(res, formatSchedule(s), "تم تعديل الجدول");
 };
 
 // POST /schedules/:id/sessions  → توليد الجلسات من فترة

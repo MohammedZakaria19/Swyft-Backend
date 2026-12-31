@@ -21,6 +21,9 @@ enum MembershipStatus {
 }
 
 model User {
+  trainingHistoryRecorded TrainingHistory[] @relation("TrainingHistoryRecorder")
+  trainingPlansCreated TrainingPlan[] @relation("TrainingPlanCreator")
+  trainingReviews TrainingRecommendation[] @relation("TrainingReviewer")
   id           Int      @id @default(autoincrement())
   name         String
   email        String   @unique
@@ -168,6 +171,9 @@ model PoolLane {
 
 // ===== أسبوع 3 =====
 model Swimmer {
+  trainingGoals String[] @default([]) @map("training_goals")
+  trainingHistory TrainingHistory[]
+  trainingPlans TrainingPlan[]
   id           Int          @id @default(autoincrement())
   academyId    Int          @map("academy_id")
   userId       Int?         @unique @map("user_id")
@@ -382,6 +388,7 @@ model EvaluationVersion {
   version      Int
   evaluatedOn  DateTime @map("evaluated_on") @db.Date
   overallLevel OverallLevel @map("overall_level")
+  style        SwimStroke?
   comment      String?  @db.VarChar(1000)
   recordedBy   Int      @map("recorded_by")
   createdAt    DateTime @default(now()) @map("created_at")
@@ -554,4 +561,54 @@ model Payment {
 
   @@index([academyId, subscriptionId, status])
   @@map("payments")
+}
+
+enum TrainingReviewStatus {
+  pending
+  approved
+  rejected
+  @@map("training_review_status")
+}
+
+model TrainingHistory {
+  id Int @id @default(autoincrement())
+  swimmerId Int @map("swimmer_id")
+  exerciseId String @map("exercise_id") @db.VarChar(50)
+  performedOn DateTime @map("performed_on") @db.Date
+  notes String? @db.VarChar(1000)
+  recordedBy Int @map("recorded_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  swimmer Swimmer @relation(fields: [swimmerId], references: [id])
+  recorder User @relation("TrainingHistoryRecorder", fields: [recordedBy], references: [id])
+  @@index([swimmerId, performedOn])
+  @@map("training_history")
+}
+
+model TrainingPlan {
+  id Int @id @default(autoincrement())
+  swimmerId Int @map("swimmer_id")
+  createdBy Int @map("created_by")
+  metadata Json
+  createdAt DateTime @default(now()) @map("created_at")
+  swimmer Swimmer @relation(fields: [swimmerId], references: [id])
+  creator User @relation("TrainingPlanCreator", fields: [createdBy], references: [id])
+  recommendations TrainingRecommendation[]
+  @@index([swimmerId])
+  @@map("training_plans")
+}
+
+model TrainingRecommendation {
+  id Int @id @default(autoincrement())
+  planId Int @map("plan_id")
+  exerciseId String @map("exercise_id") @db.VarChar(50)
+  exerciseName String @map("exercise_name") @db.VarChar(200)
+  details Json
+  status TrainingReviewStatus @default(pending)
+  reviewedBy Int? @map("reviewed_by")
+  reviewedAt DateTime? @map("reviewed_at")
+  reviewComment String? @map("review_comment") @db.VarChar(1000)
+  plan TrainingPlan @relation(fields: [planId], references: [id])
+  reviewer User? @relation("TrainingReviewer", fields: [reviewedBy], references: [id], onDelete: Restrict)
+  @@index([planId])
+  @@map("training_recommendations")
 }

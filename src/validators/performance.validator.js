@@ -16,6 +16,7 @@ const futureSafeDate = isoDate
     return value <= today;
   }, "التاريخ لا يمكن أن يكون في المستقبل");
 
+const stroke = z.enum(["FREESTYLE", "BACKSTROKE", "BREASTSTROKE", "BUTTERFLY"]);
 const rating = z.number().int().min(1).max(5);
 const requiredSkills = ["body_position", "leg_kick", "arm_stroke", "breathing"];
 const answers = z.record(z.string().regex(/^[a-z][a-z0-9_]{1,49}$/), rating);
@@ -23,6 +24,7 @@ const answers = z.record(z.string().regex(/^[a-z][a-z0-9_]{1,49}$/), rating);
 const evaluationBody = z.object({
   evaluation_date: futureSafeDate,
   overall_level: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]),
+  style: stroke,
   session_id: z.number().int().positive().nullable().optional(),
   answers,
   comment: z.string().trim().max(1000).nullable().optional(),
@@ -43,7 +45,6 @@ const evaluationParam = z.object({ evaluationId: z.coerce.number().int().positiv
 const timeTrialParam = z.object({ timeTrialId: z.coerce.number().int().positive("المعرّف غير صالح") });
 const swimmerParam = z.object({ id: z.coerce.number().int().positive("معرّف السباح غير صالح") });
 const listQuery = pagination.extend({ from: isoDate.optional(), to: isoDate.optional() });
-const stroke = z.enum(["FREESTYLE", "BACKSTROKE", "BREASTSTROKE", "BUTTERFLY"]);
 const distance = z.coerce.number().int().refine((value) => [25, 50, 100, 200].includes(value), "المسافة تكون 25 أو 50 أو 100 أو 200 متر");
 const compareQuery = z.object({ stroke, distance_m: distance });
 

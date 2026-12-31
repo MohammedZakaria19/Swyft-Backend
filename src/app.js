@@ -12,8 +12,10 @@ const attendanceRoutes = require("./routes/attendance.routes"); // <-- جديد
 const coachNoteRoutes = require("./routes/coachNote.routes");
 const performanceRoutes = require("./routes/performance.routes");
 const subscriptionRoutes = require("./routes/subscription.routes");
-const evaluationViewRoutes = require("./routes/evaluationView.routes");//w6
-const outstandingRoutes = require("./routes/outstanding.routes");//w7
+const branchPoolRoutes = require("./routes/branchPool.routes");
+const outstandingRoutes = require("./routes/outstanding.routes");
+const reportRoutes = require("./routes/report.routes");//w7
+const trainingRoutes = require("./routes/training.routes");
 const app = express();
 
 app.use(express.json());
@@ -38,8 +40,10 @@ app.use("/api/v1", attendanceRoutes); // <-- جديد
 app.use("/api/v1", coachNoteRoutes);
 app.use("/api/v1", performanceRoutes);
 app.use("/api/v1", subscriptionRoutes);
-app.use("/api/v1", evaluationViewRoutes);//w6
-app.use("/api/v1", outstandingRoutes);//w7
+app.use("/api/v1", branchPoolRoutes);
+app.use("/api/v1", outstandingRoutes);
+app.use("/api/v1", reportRoutes);
+app.use("/api/v1", trainingRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
